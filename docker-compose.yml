@@ -1,0 +1,13 @@
+services:
+  p4:
+    build:
+      context: .
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    restart: always
+    hostname: perforce
+    ports:
+      - "${P4PORT:-1666}:${P4PORT:-1666}"
+    volumes:
+      - ./data:/data
