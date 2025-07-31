@@ -1,11 +1,35 @@
 #!/bin/bash
 
-# fix permissions on bind volume
-chown perforce:perforce /data
+symlink_config() {
+    if [ ! -d "$P4ROOT/etc" ]; then
+        echo "Moving config files from /etc/perforce to /data/etc and relinking"
+        mv /etc/perforce /data/etc
+    else
+        # move config files, use the ones from the bind volume
+        mv /etc/perforce /etc/perforce.orig
+    fi
 
-# set server id
-if [ ! -t "$P4ROOT/server.id" ]; then
-    gosu perforce p4d -xD $SERVER_ID
-fi
+    ln -s /data/etc /etc/perforce
+}
 
-exec "$@"
+init_config() {
+    if ! p4dctl list 2>/dev/null | grep -q "$NAME"; then
+        /opt/perforce/sbin/configure-helix-p4d.sh "$SERVER_ID" -n -p "$P4PORT" -r "$SETUP_ROOT" -u "$P4USER" -P "${P4PASSWD}" --case "$CASE_INSENSITIVE" --unicode
+    fi
+
+    p4 configure set $SERVER_ID#server.depot.root=$DEPOT_ROOT
+    p4 configure set $SERVER_ID#journalPrefix=$CHECKPOINTS_ROOT/$SERVER_ID
+}
+
+set_permissions() {
+    chown perforce:perforce /data /data/*
+    chown perforce:perforce -R /data/etc
+}
+
+symlink_config
+init_config
+set_permissions
+
+p4dctl start $SERVER_ID
+
+tail -f $P4LOG
