@@ -26,6 +26,9 @@ set_permissions() {
     chown perforce:perforce -R /data/etc
 }
 
+# ensure checkpoints dir exists
+mkdir -p $CHECKPOINTS_ROOT
+
 symlink_config
 init_config
 set_permissions
