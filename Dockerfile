@@ -4,7 +4,7 @@ FROM ubuntu:noble
 ARG P4D_VERSION=2025.1
 
 RUN apt-get update && \
-    apt-get install -y wget gnupg2 sudo && \
+    apt-get install -y wget gnupg2 sudo nano && \
     wget -qO - https://package.perforce.com/perforce.pubkey | apt-key add - && \
     echo "deb http://package.perforce.com/apt/ubuntu noble release" > /etc/apt/sources.list.d/perforce.list && \
     apt-get update
@@ -28,7 +28,8 @@ RUN apt-get install -y helix-p4d=${P4D_VERSION}-* && \
 
 ENV P4PORT=1666 \
     P4USER=p4bot \
-    P4PASSWD=p4botpass123
+    P4PASSWD=password123 \
+    P4EDITOR=nano
 
 ENV SERVER_ID=main \
     CASE_INSENSITIVE=1
