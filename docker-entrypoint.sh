@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# P4ROOT will be in the host volume, make sure /etc/perforce points to it
+# installing p4 will create defaults in /etc/perforce,
+# copy them to /data/etc if it's empty, then move and symlink
 symlink_config() {
-    if [ ! -d "$P4ROOT/etc" ]; then
-        echo "Moving config files from /etc/perforce to /data/etc and relinking"
-        mv /etc/perforce /data/etc
-    else
-        # move config files, use the ones from the bind volume
-        mv /etc/perforce /etc/perforce.orig
+    if [ ! -d "/data/etc" ]; then
+        echo "Copying config files from /etc/perforce to /data/etc and relinking"
+        cp -a /etc/perforce /data/etc
     fi
 
+    # move config files, use the ones from the bind volume
+    mv /etc/perforce /etc/perforce.orig
     ln -s /data/etc /etc/perforce
 }
 
