@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# P4ROOT will be in the host volume, make sure /etc/perforce points to it
 symlink_config() {
     if [ ! -d "$P4ROOT/etc" ]; then
         echo "Moving config files from /etc/perforce to /data/etc and relinking"
@@ -12,6 +13,7 @@ symlink_config() {
     ln -s /data/etc /etc/perforce
 }
 
+# configure p4dctl on first run
 init_config() {
     if ! p4dctl list 2>/dev/null | grep -q "$NAME"; then
         /opt/perforce/sbin/configure-helix-p4d.sh "$SERVER_ID" -n -p "$P4PORT" -r "$SETUP_ROOT" -u "$P4USER" -P "${P4PASSWD}" --case "$CASE_INSENSITIVE" --unicode

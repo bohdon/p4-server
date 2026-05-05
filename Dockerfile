@@ -10,12 +10,12 @@ RUN apt-get update && \
     apt-get update
 
 # the user/group id to use for `perforce`,
-# which should match a non-root user of the host
+# which should match the user accessing data volumes of the host
 ARG UID=1000
 ARG GID=1000
 
 # create perforce user and group, must be run
-# before installing helix-p4d, which also creates that user
+# before installing helix-p4d, since it would also create that user
 RUN userdel ubuntu && \
     groupadd --gid ${GID} perforce && \
     useradd -d "/opt/perforce" --uid ${UID} -g perforce -s /bin/bash perforce && \

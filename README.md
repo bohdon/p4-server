@@ -5,8 +5,7 @@
 ```shell
 P4PORT=1666
 # starts as super user on new servers, but this
-# should represent a service user for running triggers,
-# and different super users setup instead
+# should represent a service user for running triggers
 P4USER=p4bot
 P4PASSWD=password123
 
