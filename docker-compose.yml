@@ -1,15 +1,19 @@
 services:
   p4:
+    container_name: "p4-${SERVER_ID:-main}"
     build:
       context: .
       args:
+        P4D_VERSION: "${P4D_VERSION:-2026.2}"
         UID: "${UID:-1000}"
         GID: "${GID:-1000}"
-    restart: always
+    restart: unless-stopped
     hostname: perforce
     ports:
       - "${P4PORT:-1666}:${P4PORT:-1666}"
     volumes:
       - ./data:/data
+      - "${DEPOTS_DIR:-./depots}:/depots"
+      - "${CHECKPOINTS_DIR:-./checkpoints}:/checkpoints"
     env_file:
       - ./.env
