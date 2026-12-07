@@ -25,6 +25,13 @@ CASE_INSENSITIVE=1
 # optionally override host mount paths for depots/checkpoints
 # DEPOTS_DIR=./depots
 # CHECKPOINTS_DIR=./checkpoints
+
+# automatic nightly checkpoints (cron expression; set empty "" to disable)
+# CHECKPOINT_SCHEDULE="0 4 * * *"
+# delete rotated checkpoints/journals older than N days (0 to keep forever)
+# CHECKPOINT_RETENTION_DAYS=30
+# timezone for cron schedule and logs (e.g. America/New_York)
+# TZ=UTC
 ```
 
 2. Start the server
@@ -36,6 +43,7 @@ docker compose up -d
 - On first launch, a strong random password is generated for `P4USER` and printed once in `docker compose logs` (can also run `P4_INIT_PASSWD=... docker compose up -d` on first launch to choose one).
 - `P4PORT` configures both the Docker port mapping and the `p4d` listen port.
 - Metadata (`root/`, `journals/`, `logs/`, `etc/`) is stored in `./data`, while `./depots` and `./checkpoints` are mounted separately so they can live on other drives.
+- Nightly checkpoints run automatically via in-container `cron` (skipped if the journal is empty since the last checkpoint) and log to `data/logs/checkpoint.log`. To run one manually: `docker exec p4-<SERVER_ID> p4-checkpoint.sh [--force]`.
 
 ## Replacing the Initial Superuser
 
@@ -53,16 +61,16 @@ When bumping `P4D_VERSION` to a newer release:
 
 1. Take a checkpoint before upgrading:
    ```shell
-   docker exec p4-<SERVER_ID> p4dctl checkpoint <SERVER_ID>
+   docker exec p4-<SERVER_ID> p4-checkpoint.sh --force
    ```
 2. Stop the server and rebuild the image with the new `P4D_VERSION`:
    ```shell
    docker compose down
    docker compose build
    ```
-3. Run the database schema upgrade (`-xu`) before starting the server:
+3. Run the database schema upgrade (`-xu`) before starting the server *(include `-C1` when `CASE_INSENSITIVE=1`)*:
    ```shell
-   docker compose run --rm --entrypoint "" -u perforce p4 p4d -r /data/root -xu
+   docker compose run --rm --entrypoint "" -u perforce p4 p4d -r /data/root -C1 -xu
    ```
 4. Start the upgraded server:
    ```shell

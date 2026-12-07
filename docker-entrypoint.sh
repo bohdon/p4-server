@@ -65,6 +65,27 @@ set_permissions() {
     [ -f "$P4TICKETS" ] && chown perforce:perforce "$P4TICKETS" || true
 }
 
+setup_cron() {
+    rm -f /etc/cron.d/p4-checkpoint
+    if [ -n "${CHECKPOINT_SCHEDULE:-}" ]; then
+        cat > /etc/cron.d/p4-checkpoint <<EOF
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin:/opt/perforce/bin:/opt/perforce/sbin
+SERVER_ID=${SERVER_ID}
+P4ROOT=${P4ROOT}
+P4LOG=${P4LOG}
+P4JOURNAL=${P4JOURNAL}
+CASE_INSENSITIVE=${CASE_INSENSITIVE}
+CHECKPOINTS_ROOT=${CHECKPOINTS_ROOT}
+CHECKPOINT_RETENTION_DAYS=${CHECKPOINT_RETENTION_DAYS}
+TZ=${TZ:-UTC}
+${CHECKPOINT_SCHEDULE} root /usr/local/bin/p4-checkpoint.sh
+EOF
+        chmod 0644 /etc/cron.d/p4-checkpoint
+        cron
+    fi
+}
+
 # ensure required dirs exist
 mkdir -p "$DEPOT_ROOT" "$CHECKPOINTS_ROOT" "$(dirname "$P4LOG")"
 
@@ -72,6 +93,7 @@ symlink_config
 init_config
 sync_p4dctl_env
 set_permissions
+setup_cron
 
 shutdown() {
     echo "Stopping p4d ($SERVER_ID)..."

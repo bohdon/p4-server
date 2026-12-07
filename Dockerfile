@@ -4,7 +4,7 @@ RUN sed -i 's|archive.ubuntu.com|mirrors.arcuslayer.com/ubuntu|g' /etc/apt/sourc
     sed -i 's|security.ubuntu.com|mirrors.arcuslayer.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
 
 RUN apt-get update && \
-    apt-get install -y wget gnupg2 sudo nano python3 python-is-python3 && \
+    apt-get install -y wget gnupg2 sudo nano python3 python-is-python3 cron && \
     wget -qO - http://package.perforce.com/perforce.pubkey | apt-key add - && \
     echo "deb http://package.perforce.com/apt/ubuntu noble release" > /etc/apt/sources.list.d/perforce.list && \
     apt-get update
@@ -31,6 +31,7 @@ RUN apt-get install -y \
         p4-cli=${P4D_VERSION}-* \
         p4-cli-base=${P4D_VERSION}-* && \
     chown -R perforce:perforce /etc/perforce /opt/perforce && \
+    rm -f /etc/cron.d/p4-server && \
     rm -rf /var/lib/apt/lists/*
 
 
@@ -51,11 +52,14 @@ ENV SETUP_ROOT=/data \
     DEPOT_ROOT=/depots \
     CHECKPOINTS_ROOT=/checkpoints
 
+ENV CHECKPOINT_SCHEDULE="0 4 * * *" \
+    CHECKPOINT_RETENTION_DAYS=30
+
 
 HEALTHCHECK --interval=1m --timeout=5s --start-period=30s \
     CMD p4 info -s
 
-COPY docker-entrypoint.sh /usr/local/bin
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+COPY docker-entrypoint.sh p4-checkpoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh /usr/local/bin/p4-checkpoint.sh
 
 ENTRYPOINT ["docker-entrypoint.sh"]
