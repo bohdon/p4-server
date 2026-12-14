@@ -11,6 +11,8 @@ P4PORT=1666
 P4USER=p4admin
 
 SERVER_ID=main
+# hostname reported by `p4 info`, change this to the server's DNS name
+# SERVER_HOSTNAME=perforce
 CASE_INSENSITIVE=1
 # optionally enable unicode mode (1 = enabled, 0 = disabled)
 # UNICODE=0

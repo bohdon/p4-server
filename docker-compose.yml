@@ -8,7 +8,7 @@ services:
         UID: "${UID:-1000}"
         GID: "${GID:-1000}"
     restart: unless-stopped
-    hostname: perforce
+    hostname: "${SERVER_HOSTNAME:-perforce}"
     ports:
       - "${P4PORT:-1666}:${P4PORT:-1666}"
     volumes:
