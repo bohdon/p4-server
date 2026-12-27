@@ -65,6 +65,13 @@ set_permissions() {
     [ -f "$P4TICKETS" ] && chown perforce:perforce "$P4TICKETS" || true
 }
 
+setup_timezone() {
+    if [ -n "${TZ:-}" ] && [ -f "/usr/share/zoneinfo/$TZ" ]; then
+        ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime
+        echo "$TZ" > /etc/timezone
+    fi
+}
+
 setup_cron() {
     rm -f /etc/cron.d/p4-checkpoint
     if [ -n "${CHECKPOINT_SCHEDULE:-}" ]; then
@@ -89,6 +96,7 @@ EOF
 # ensure required dirs exist
 mkdir -p "$DEPOT_ROOT" "$CHECKPOINTS_ROOT" "$(dirname "$P4LOG")"
 
+setup_timezone
 symlink_config
 init_config
 sync_p4dctl_env
