@@ -14,8 +14,7 @@ log() {
 
 has_journal_changes() {
     [ -s "$P4JOURNAL" ] || return 1
-    grep -E '^@(pv|rv|dv|vv)@ ' "$P4JOURNAL" \
-        | grep -vqE '@db\.counters@ @(journal|lastCheckpointAction)@'
+    awk '/^@(pv|rv|dv|vv)@ / && !/@db\.counters@ @(journal|lastCheckpointAction)@/ { found=1; exit 0 } END { exit !found }' "$P4JOURNAL"
 }
 
 if [ "$FORCE" -eq 0 ] && ! has_journal_changes && compgen -G "${CHECKPOINTS_ROOT}/${SERVER_ID}.ckp.*" > /dev/null; then
